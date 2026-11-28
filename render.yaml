@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: macro-desk-engine
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: MACRO_DB_PATH
+        value: /tmp/macrodesk.sqlite3
