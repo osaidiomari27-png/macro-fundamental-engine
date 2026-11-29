@@ -55,6 +55,25 @@ def fetch(sid):
    except ValueError: pass
  if not out: raise ValueError('No valid observations returned')
  return out,url
+    @app.get('/api/fred-test')
+def fred_test():
+    try:
+        rows, url = fetch('DGS2')
+        return {
+            'status': 'success',
+            'series': 'DGS2',
+            'observations_found': len(rows),
+            'latest_observation': {
+                'date': rows[-1][0],
+                'value': rows[-1][1]
+            },
+            'source': url
+        }
+    except Exception as e:
+        raise HTTPException(
+            status_code=502,
+            detail=f'FRED connection failed: {str(e)[:300]}'
+        )
 @app.get('/')
 def root(): return {'service':'Macro Desk Engine','version':VERSION,'docs':'/docs'}
 @app.get('/api/health')
